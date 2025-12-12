@@ -336,16 +336,17 @@ export default function App() {
 
   // Products Page
   const ProductsPage = () => (
-    <div className="container mx-auto px-4 py-8">
-      <h1 className="text-4xl font-bold mb-8">Our Products</h1>
+    <div className="container mx-auto px-4 py-4 md:py-8">
+      <h1 className="text-2xl md:text-4xl font-bold mb-4 md:mb-8">Our Products</h1>
       
       {/* Filters */}
-      <div className="flex flex-wrap gap-4 mb-8">
+      <div className="flex flex-col gap-3 md:gap-4 mb-6 md:mb-8">
         <Input 
           placeholder="Search products..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="max-w-xs"
+          className="w-full md:max-w-xs text-base"
+          autoComplete="off"
         />
         <div className="flex gap-2 flex-wrap">
           <Button 
@@ -354,6 +355,8 @@ export default function App() {
               setSelectedCategory(null);
               fetchProducts();
             }}
+            size="sm"
+            className={!selectedCategory ? 'bg-green-600' : ''}
           >
             All
           </Button>
@@ -365,6 +368,8 @@ export default function App() {
                 setSelectedCategory(category);
                 fetchProducts(category);
               }}
+              size="sm"
+              className={selectedCategory === category ? 'bg-green-600' : ''}
             >
               {category}
             </Button>
@@ -373,35 +378,36 @@ export default function App() {
       </div>
 
       {/* Products Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
         {filteredProducts.map((product) => (
           <Card key={product.id} className="hover:shadow-xl transition-all">
-            <CardHeader className="p-0">
-              <div className="relative h-48 w-full">
+            <CardHeader className="p-0 relative">
+              <div className="relative h-40 md:h-48 w-full">
                 <img 
                   src={product.image} 
                   alt={product.name}
                   className="w-full h-full object-cover rounded-t-lg"
                 />
               </div>
-              <Badge className="absolute top-2 right-2 bg-green-600">
+              <Badge className="absolute top-2 right-2 bg-green-600 text-xs">
                 {product.category}
               </Badge>
             </CardHeader>
-            <CardContent className="p-4">
-              <CardTitle className="text-lg mb-2">{product.name}</CardTitle>
-              <p className="text-sm text-gray-600 line-clamp-2 mb-3">{product.description}</p>
-              <p className="text-lg font-bold text-green-600">
+            <CardContent className="p-3 md:p-4">
+              <CardTitle className="text-base md:text-lg mb-2">{product.name}</CardTitle>
+              <p className="text-xs md:text-sm text-gray-600 line-clamp-2 mb-2 md:mb-3">{product.description}</p>
+              <p className="text-base md:text-lg font-bold text-green-600">
                 From ₹{Math.min(...product.variants.map(v => v.price))}
               </p>
             </CardContent>
-            <CardFooter>
+            <CardFooter className="p-3 md:p-4 pt-0">
               <Button 
                 onClick={() => {
                   setSelectedProduct(product);
                   setCurrentPage('product-detail');
                 }}
-                className="w-full bg-green-600 hover:bg-green-700"
+                className="w-full bg-green-600 hover:bg-green-700 text-sm md:text-base"
+                size="sm"
               >
                 View Details
               </Button>
