@@ -927,39 +927,37 @@ export default function App() {
   return (
     <div className="min-h-screen bg-white">
       {/* Header */}
-      {currentPage !== 'admin-login' && currentPage !== 'admin-dashboard' && (
-        <header className="bg-white shadow-md sticky top-0 z-50">
-          <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-            <div className="flex items-center gap-3 cursor-pointer" onClick={() => setCurrentPage('home')}>
-              <img 
-                src="https://customer-assets.emergentagent.com/job_3a731040-1f1c-42e7-8075-1f10214926c6/artifacts/g8i2l6no_IMG-20251210-WA0001.jpg" 
-                alt="Logo" 
-                className="h-12 w-12 rounded-full object-cover"
-              />
-              <div>
-                <h1 className="text-xl font-bold text-green-700">Krushi Swagruha</h1>
-                <p className="text-xs text-gray-600">Traditional Foods</p>
-              </div>
+      <header className="bg-white shadow-md sticky top-0 z-50">
+        <div className="container mx-auto px-4 py-3 md:py-4 flex justify-between items-center">
+          <div className="flex items-center gap-2 md:gap-3 cursor-pointer" onClick={() => setCurrentPage('home')}>
+            <img 
+              src="https://customer-assets.emergentagent.com/job_3a731040-1f1c-42e7-8075-1f10214926c6/artifacts/g8i2l6no_IMG-20251210-WA0001.jpg" 
+              alt="Logo" 
+              className="h-10 w-10 md:h-12 md:w-12 rounded-full object-cover"
+            />
+            <div>
+              <h1 className="text-base md:text-xl font-bold text-green-700">Krushi Swagruha</h1>
+              <p className="text-xs text-gray-600 hidden md:block">Traditional Foods</p>
             </div>
-            
-            <nav className="hidden md:flex gap-6">
-              <Button variant="ghost" onClick={() => setCurrentPage('home')}>Home</Button>
-              <Button variant="ghost" onClick={() => setCurrentPage('products')}>Products</Button>
-              <Button variant="ghost" onClick={() => setCurrentPage('admin-login')}>Admin</Button>
-            </nav>
-            
-            <Button 
-              onClick={() => setCurrentPage('cart')}
-              className="relative bg-green-600 hover:bg-green-700"
-            >
-              <ShoppingCart className="h-5 w-5" />
-              {cart.length > 0 && (
-                <Badge className="absolute -top-2 -right-2 bg-red-500">{cart.length}</Badge>
-              )}
-            </Button>
           </div>
-        </header>
-      )}
+          
+          <nav className="hidden md:flex gap-6">
+            <Button variant="ghost" onClick={() => setCurrentPage('home')}>Home</Button>
+            <Button variant="ghost" onClick={() => setCurrentPage('products')}>Products</Button>
+          </nav>
+          
+          <Button 
+            onClick={() => setCurrentPage('cart')}
+            className="relative bg-green-600 hover:bg-green-700"
+            size={typeof window !== 'undefined' && window.innerWidth < 768 ? 'sm' : 'default'}
+          >
+            <ShoppingCart className="h-4 w-4 md:h-5 md:w-5" />
+            {cart.length > 0 && (
+              <Badge className="absolute -top-2 -right-2 bg-red-500 h-5 w-5 flex items-center justify-center text-xs p-0">{cart.length}</Badge>
+            )}
+          </Button>
+        </div>
+      </header>
 
       {/* Main Content */}
       {currentPage === 'home' && <HomePage />}
