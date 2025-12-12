@@ -273,58 +273,61 @@ export default function App() {
       </div>
 
       {/* Featured Products */}
-      <div className="container mx-auto px-4 py-16 bg-green-50 rounded-lg">
-        <h2 className="text-3xl font-bold text-center mb-12 text-gray-800">Featured Products</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {products.slice(0, 4).map((product) => (
-            <Card key={product.id} className="hover:shadow-xl transition-all">
-              <CardHeader className="p-0">
-                <div className="relative h-48 w-full">
-                  <img 
-                    src={product.image} 
-                    alt={product.name}
-                    className="w-full h-full object-cover rounded-t-lg"
-                  />
-                </div>
-              </CardHeader>
-              <CardContent className="p-4">
-                <CardTitle className="text-lg mb-2">{product.name}</CardTitle>
-                <p className="text-sm text-gray-600 mb-3">{product.description}</p>
-                <p className="text-lg font-bold text-green-600">₹{product.variants[0].price}</p>
-              </CardContent>
-              <CardFooter>
-                <Button 
-                  onClick={() => {
-                    setSelectedProduct(product);
-                    setCurrentPage('product-detail');
-                  }}
-                  className="w-full bg-green-600 hover:bg-green-700"
-                >
-                  View Details
-                </Button>
-              </CardFooter>
-            </Card>
-          ))}
+      <div className="container mx-auto px-4 py-8 md:py-16">
+        <div className="bg-green-50 rounded-lg p-4 md:p-8">
+          <h2 className="text-2xl md:text-3xl font-bold text-center mb-6 md:mb-12 text-gray-800">Featured Products</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+            {products.slice(0, 4).map((product) => (
+              <Card key={product.id} className="hover:shadow-xl transition-all">
+                <CardHeader className="p-0">
+                  <div className="relative h-40 md:h-48 w-full">
+                    <img 
+                      src={product.image} 
+                      alt={product.name}
+                      className="w-full h-full object-cover rounded-t-lg"
+                    />
+                  </div>
+                </CardHeader>
+                <CardContent className="p-3 md:p-4">
+                  <CardTitle className="text-base md:text-lg mb-2">{product.name}</CardTitle>
+                  <p className="text-xs md:text-sm text-gray-600 mb-2 md:mb-3 line-clamp-2">{product.description}</p>
+                  <p className="text-base md:text-lg font-bold text-green-600">₹{product.variants[0].price}</p>
+                </CardContent>
+                <CardFooter className="p-3 md:p-4 pt-0">
+                  <Button 
+                    onClick={() => {
+                      setSelectedProduct(product);
+                      setCurrentPage('product-detail');
+                    }}
+                    className="w-full bg-green-600 hover:bg-green-700 text-sm md:text-base"
+                    size="sm"
+                  >
+                    View Details
+                  </Button>
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
         </div>
       </div>
 
       {/* Contact Section */}
-      <div className="container mx-auto px-4 py-16">
+      <div className="container mx-auto px-4 py-8 md:py-16">
         <Card className="bg-gradient-to-r from-green-600 to-green-700 text-white">
-          <CardContent className="p-8 text-center">
-            <h2 className="text-3xl font-bold mb-4">Contact Us</h2>
-            <div className="grid md:grid-cols-3 gap-6 mt-8">
+          <CardContent className="p-6 md:p-8 text-center">
+            <h2 className="text-2xl md:text-3xl font-bold mb-4 md:mb-6">Contact Us</h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
               <div>
-                <h3 className="font-semibold mb-2">📞 Phone</h3>
-                <p>+91 9876543210</p>
+                <h3 className="font-semibold mb-2 text-sm md:text-base">📞 Phone</h3>
+                <p className="text-sm md:text-base">+91 9876543210</p>
               </div>
               <div>
-                <h3 className="font-semibold mb-2">📧 Email</h3>
-                <p>info@krushiswagruha.com</p>
+                <h3 className="font-semibold mb-2 text-sm md:text-base">📧 Email</h3>
+                <p className="text-sm md:text-base">info@krushiswagruha.com</p>
               </div>
               <div>
-                <h3 className="font-semibold mb-2">📍 Address</h3>
-                <p>Hyderabad, Telangana, India</p>
+                <h3 className="font-semibold mb-2 text-sm md:text-base">📍 Address</h3>
+                <p className="text-sm md:text-base">Hyderabad, Telangana, India</p>
               </div>
             </div>
           </CardContent>
