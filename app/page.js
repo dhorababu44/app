@@ -222,22 +222,21 @@ export default function App() {
   const HomePage = () => (
     <div className="min-h-screen bg-gradient-to-b from-green-50 to-white">
       {/* Hero Section */}
-      <div className="relative bg-gradient-to-r from-green-600 to-green-700 text-white py-20">
+      <div className="relative bg-gradient-to-r from-green-600 to-green-700 text-white py-12 md:py-20">
         <div className="container mx-auto px-4 text-center">
-          <div className="mb-6 flex justify-center">
+          <div className="mb-4 md:mb-6 flex justify-center">
             <img 
               src="https://customer-assets.emergentagent.com/job_3a731040-1f1c-42e7-8075-1f10214926c6/artifacts/g8i2l6no_IMG-20251210-WA0001.jpg" 
               alt="Krushi Swagruha Foods" 
-              className="h-32 w-32 rounded-full border-4 border-white shadow-xl object-cover"
+              className="h-24 w-24 md:h-32 md:w-32 rounded-full border-4 border-white shadow-xl object-cover"
             />
           </div>
-          <h1 className="text-5xl font-bold mb-4">Krushi Swagruha Foods</h1>
-          <p className="text-xl mb-2">Traditional Taste, Homemade Goodness</p>
-          <p className="text-lg opacity-90">Authentic Indian sweets and snacks delivered to your door</p>
+          <h1 className="text-3xl md:text-5xl font-bold mb-3 md:mb-4">Krushi Swagruha Foods</h1>
+          <p className="text-base md:text-xl mb-2">Traditional Taste, Homemade Goodness</p>
+          <p className="text-sm md:text-lg opacity-90">Authentic Indian sweets and snacks delivered to your door</p>
           <Button 
             onClick={() => setCurrentPage('products')} 
-            size="lg" 
-            className="mt-8 bg-white text-green-700 hover:bg-green-50 text-lg px-8 py-6"
+            className="mt-6 md:mt-8 bg-white text-green-700 hover:bg-green-50 text-base md:text-lg px-6 md:px-8 py-5 md:py-6"
           >
             Shop Now
           </Button>
