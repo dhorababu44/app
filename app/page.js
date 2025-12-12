@@ -506,56 +506,66 @@ export default function App() {
 
   // Cart Page
   const CartPage = () => (
-    <div className="container mx-auto px-4 py-8">
-      <h1 className="text-4xl font-bold mb-8">Shopping Cart</h1>
+    <div className="container mx-auto px-4 py-4 md:py-8">
+      <h1 className="text-2xl md:text-4xl font-bold mb-4 md:mb-8">Shopping Cart</h1>
       
       {cart.length === 0 ? (
-        <div className="text-center py-16">
-          <ShoppingCart className="mx-auto h-24 w-24 text-gray-400 mb-4" />
-          <p className="text-xl text-gray-600 mb-6">Your cart is empty</p>
+        <div className="text-center py-12 md:py-16">
+          <ShoppingCart className="mx-auto h-16 w-16 md:h-24 md:w-24 text-gray-400 mb-4" />
+          <p className="text-lg md:text-xl text-gray-600 mb-6">Your cart is empty</p>
           <Button onClick={() => setCurrentPage('products')} className="bg-green-600">
             Continue Shopping
           </Button>
         </div>
       ) : (
-        <div className="grid md:grid-cols-3 gap-8">
-          <div className="md:col-span-2">
+        <div className="grid md:grid-cols-3 gap-6 md:gap-8">
+          <div className="md:col-span-2 space-y-3 md:space-y-4">
             {cart.map((item, index) => (
-              <Card key={index} className="mb-4">
-                <CardContent className="p-4 flex gap-4">
-                  <img 
-                    src={item.image} 
-                    alt={item.name}
-                    className="w-24 h-24 object-cover rounded"
-                  />
-                  <div className="flex-1">
-                    <h3 className="font-semibold text-lg">{item.name}</h3>
-                    <p className="text-gray-600">{item.variant}</p>
-                    <p className="text-green-600 font-semibold">₹{item.price}</p>
+              <Card key={index}>
+                <CardContent className="p-3 md:p-4">
+                  <div className="flex gap-3 md:gap-4">
+                    <img 
+                      src={item.image} 
+                      alt={item.name}
+                      className="w-20 h-20 md:w-24 md:h-24 object-cover rounded flex-shrink-0"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-semibold text-base md:text-lg truncate">{item.name}</h3>
+                      <p className="text-sm text-gray-600">{item.variant}</p>
+                      <p className="text-green-600 font-semibold text-sm md:text-base">₹{item.price}</p>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <Button 
-                      size="sm" 
-                      variant="outline"
-                      onClick={() => updateCartQuantity(index, item.quantity - 1)}
-                    >
-                      -
-                    </Button>
-                    <span className="font-semibold">{item.quantity}</span>
-                    <Button 
-                      size="sm" 
-                      variant="outline"
-                      onClick={() => updateCartQuantity(index, item.quantity + 1)}
-                    >
-                      +
-                    </Button>
-                    <Button 
-                      size="sm" 
-                      variant="destructive"
-                      onClick={() => removeFromCart(index)}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                  <div className="flex items-center justify-between mt-3 gap-2">
+                    <div className="flex items-center gap-2">
+                      <Button 
+                        size="sm" 
+                        variant="outline"
+                        onClick={() => updateCartQuantity(index, item.quantity - 1)}
+                        className="h-8 w-8 p-0"
+                      >
+                        -
+                      </Button>
+                      <span className="font-semibold w-8 text-center">{item.quantity}</span>
+                      <Button 
+                        size="sm" 
+                        variant="outline"
+                        onClick={() => updateCartQuantity(index, item.quantity + 1)}
+                        className="h-8 w-8 p-0"
+                      >
+                        +
+                      </Button>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="font-bold text-sm md:text-base">₹{item.price * item.quantity}</span>
+                      <Button 
+                        size="sm" 
+                        variant="destructive"
+                        onClick={() => removeFromCart(index)}
+                        className="h-8 w-8 p-0"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -563,21 +573,21 @@ export default function App() {
           </div>
           
           <div>
-            <Card>
+            <Card className="sticky top-20">
               <CardHeader>
-                <CardTitle>Order Summary</CardTitle>
+                <CardTitle className="text-lg md:text-xl">Order Summary</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  <div className="flex justify-between">
+                  <div className="flex justify-between text-sm md:text-base">
                     <span>Subtotal:</span>
                     <span className="font-semibold">₹{getCartTotal()}</span>
                   </div>
-                  <div className="flex justify-between">
+                  <div className="flex justify-between text-sm md:text-base">
                     <span>Delivery:</span>
                     <span className="font-semibold">Free</span>
                   </div>
-                  <div className="border-t pt-3 flex justify-between text-lg">
+                  <div className="border-t pt-3 flex justify-between text-base md:text-lg">
                     <span className="font-bold">Total:</span>
                     <span className="font-bold text-green-600">₹{getCartTotal()}</span>
                   </div>
