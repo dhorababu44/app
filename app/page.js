@@ -594,91 +594,170 @@ export default function App() {
 
   // Checkout Page
   const CheckoutPage = () => (
-    <div className="container mx-auto px-4 py-8">
-      <h1 className="text-4xl font-bold mb-8">Checkout</h1>
+    <div className="container mx-auto px-4 py-4 md:py-8">
+      <h1 className="text-2xl md:text-4xl font-bold mb-4 md:mb-8">Checkout</h1>
       
-      <div className="grid md:grid-cols-3 gap-8">
-        <div className="md:col-span-2">
+      <div className="grid md:grid-cols-3 gap-6 md:gap-8">
+        <div className="md:col-span-2 space-y-4 md:space-y-6">
           <Card>
             <CardHeader>
               <CardTitle>Delivery Information</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <label className="block font-semibold mb-2">Full Name *</label>
+                <label className="block font-semibold mb-2 text-sm md:text-base">Full Name *</label>
                 <Input 
                   value={checkoutData.name}
                   onChange={(e) => setCheckoutData({...checkoutData, name: e.target.value})}
                   placeholder="Enter your full name"
+                  autoComplete="name"
+                  className="text-base"
                 />
               </div>
               <div>
-                <label className="block font-semibold mb-2">Email</label>
+                <label className="block font-semibold mb-2 text-sm md:text-base">Email</label>
                 <Input 
                   type="email"
                   value={checkoutData.email}
                   onChange={(e) => setCheckoutData({...checkoutData, email: e.target.value})}
                   placeholder="Enter your email"
+                  autoComplete="email"
+                  className="text-base"
                 />
               </div>
               <div>
-                <label className="block font-semibold mb-2">Phone *</label>
+                <label className="block font-semibold mb-2 text-sm md:text-base">Phone *</label>
                 <Input 
+                  type="tel"
                   value={checkoutData.phone}
                   onChange={(e) => setCheckoutData({...checkoutData, phone: e.target.value})}
                   placeholder="Enter your phone number"
+                  autoComplete="tel"
+                  className="text-base"
                 />
               </div>
               <div>
-                <label className="block font-semibold mb-2">Address *</label>
+                <label className="block font-semibold mb-2 text-sm md:text-base">Address *</label>
                 <Input 
                   value={checkoutData.address}
                   onChange={(e) => setCheckoutData({...checkoutData, address: e.target.value})}
                   placeholder="House no, Street, Area"
+                  autoComplete="street-address"
+                  className="text-base"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-semibold mb-2">City *</label>
+                  <label className="block font-semibold mb-2 text-sm md:text-base">City *</label>
                   <Input 
                     value={checkoutData.city}
                     onChange={(e) => setCheckoutData({...checkoutData, city: e.target.value})}
                     placeholder="City"
+                    autoComplete="address-level2"
+                    className="text-base"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold mb-2">Pincode *</label>
-                  <Input 
-                    value={checkoutData.pincode}
-                    onChange={(e) => setCheckoutData({...checkoutData, pincode: e.target.value})}
-                    placeholder="Pincode"
-                  />
+                  <label className="block font-semibold mb-2 text-sm md:text-base">Pincode *</label>
+                  <div className="flex gap-2">
+                    <Input 
+                      value={checkoutData.pincode}
+                      onChange={(e) => {
+                        setCheckoutData({...checkoutData, pincode: e.target.value});
+                        setPincodeCheck({ checked: false, available: false, estimatedDays: 0 });
+                      }}
+                      placeholder="Pincode"
+                      autoComplete="postal-code"
+                      maxLength={6}
+                      className="text-base"
+                    />
+                    <Button 
+                      variant="outline" 
+                      onClick={checkPincodeDelivery}
+                      className="whitespace-nowrap"
+                    >
+                      <MapPin className="h-4 w-4 mr-1" /> Check
+                    </Button>
+                  </div>
+                  {pincodeCheck.checked && (
+                    <div className={`mt-2 p-3 rounded-lg flex items-center gap-2 text-sm ${
+                      pincodeCheck.available ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'
+                    }`}>
+                      {pincodeCheck.available ? (
+                        <>
+                          <CheckCircle className="h-5 w-5" />
+                          <span>Available! Delivery in {pincodeCheck.estimatedDays} days</span>
+                        </>
+                      ) : (
+                        <>
+                          <XCircle className="h-5 w-5" />
+                          <span>Sorry, we don't deliver to this pincode yet</span>
+                        </>
+                      )}
+                    </div>
+                  )}
                 </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Cart Items in Checkout */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Items in Cart</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {cart.map((item, index) => (
+                  <div key={index} className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                    <img 
+                      src={item.image} 
+                      alt={item.name}
+                      className="w-16 h-16 object-cover rounded"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-semibold text-sm md:text-base truncate">{item.name}</h4>
+                      <p className="text-xs md:text-sm text-gray-600">{item.variant}</p>
+                      <p className="text-sm font-semibold text-green-600">₹{item.price} x {item.quantity}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-sm md:text-base">₹{item.price * item.quantity}</span>
+                      <Button 
+                        size="sm" 
+                        variant="ghost"
+                        onClick={() => removeFromCart(index)}
+                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
               </div>
             </CardContent>
           </Card>
         </div>
         
         <div>
-          <Card>
+          <Card className="sticky top-20">
             <CardHeader>
               <CardTitle>Order Summary</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-3 mb-4">
                 {cart.map((item, index) => (
-                  <div key={index} className="flex justify-between text-sm">
-                    <span>{item.name} ({item.variant}) x{item.quantity}</span>
-                    <span>₹{item.price * item.quantity}</span>
+                  <div key={index} className="flex justify-between text-xs md:text-sm">
+                    <span className="truncate mr-2">{item.name} ({item.variant}) x{item.quantity}</span>
+                    <span className="whitespace-nowrap">₹{item.price * item.quantity}</span>
                   </div>
                 ))}
               </div>
               <div className="border-t pt-3 space-y-2">
-                <div className="flex justify-between">
+                <div className="flex justify-between text-sm md:text-base">
                   <span>Subtotal:</span>
                   <span className="font-semibold">₹{getCartTotal()}</span>
                 </div>
-                <div className="flex justify-between text-lg font-bold">
+                <div className="flex justify-between text-base md:text-lg font-bold">
                   <span>Total:</span>
                   <span className="text-green-600">₹{getCartTotal()}</span>
                 </div>
@@ -688,8 +767,9 @@ export default function App() {
               <Button 
                 className="w-full bg-green-600 hover:bg-green-700"
                 onClick={handleCheckout}
+                disabled={!pincodeCheck.checked || !pincodeCheck.available}
               >
-                Pay with Razorpay
+                {!pincodeCheck.checked ? 'Check Pincode First' : !pincodeCheck.available ? 'Pincode Not Serviceable' : 'Pay with Razorpay'}
               </Button>
             </CardFooter>
           </Card>
