@@ -966,18 +966,14 @@ export default function App() {
       {currentPage === 'cart' && <CartPage />}
       {currentPage === 'checkout' && <CheckoutPage />}
       {currentPage === 'order-confirmation' && <OrderConfirmationPage />}
-      {currentPage === 'admin-login' && <AdminLoginPage />}
-      {currentPage === 'admin-dashboard' && isAdmin && <AdminDashboard />}
 
       {/* Footer */}
-      {currentPage !== 'admin-login' && currentPage !== 'admin-dashboard' && (
-        <footer className="bg-gray-900 text-white py-8 mt-16">
-          <div className="container mx-auto px-4 text-center">
-            <p className="mb-2">© 2024 Krushi Swagruha Foods. All rights reserved.</p>
-            <p className="text-sm text-gray-400">Traditional Taste, Homemade Goodness</p>
-          </div>
-        </footer>
-      )}
+      <footer className="bg-gray-900 text-white py-6 md:py-8 mt-12 md:mt-16">
+        <div className="container mx-auto px-4 text-center">
+          <p className="mb-2 text-sm md:text-base">© 2024 Krushi Swagruha Foods. All rights reserved.</p>
+          <p className="text-xs md:text-sm text-gray-400">Traditional Taste, Homemade Goodness</p>
+        </div>
+      </footer>
 
       {/* Razorpay Script */}
       <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
