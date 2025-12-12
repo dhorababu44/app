@@ -247,27 +247,29 @@ export default function App() {
       {/* Categories Section */}
       <div className="container mx-auto px-4 py-16">
         <h2 className="text-3xl font-bold text-center mb-12 text-gray-800">Shop by Category</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6">
-          {categories.map((category) => (
-            <Card 
-              key={category} 
-              className="cursor-pointer hover:shadow-xl transition-all transform hover:-translate-y-1"
-              onClick={() => {
-                setSelectedCategory(category);
-                setCurrentPage('products');
-              }}
-            >
-              <CardContent className="p-6 text-center">
-                <div className="text-4xl mb-3">
-                  {category === 'Sweets' && '🍬'}
-                  {category === 'Savory Snacks' && '🥨'}
-                  {category === 'Instant Mixes' && '🌶️'}
-                  {category === 'Quick Bites' && '🍽️'}
-                </div>
-                <h3 className="font-semibold text-lg">{category}</h3>
-              </CardContent>
-            </Card>
-          ))}
+        <div className="flex justify-center">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 max-w-5xl w-full">
+            {categories.map((category) => (
+              <Card 
+                key={category} 
+                className="cursor-pointer hover:shadow-xl transition-all transform hover:-translate-y-1"
+                onClick={() => {
+                  setSelectedCategory(category);
+                  setCurrentPage('products');
+                }}
+              >
+                <CardContent className="p-4 md:p-6 text-center">
+                  <div className="text-3xl md:text-4xl mb-2 md:mb-3">
+                    {category === 'Sweets' && '🍬'}
+                    {category === 'Savory Snacks' && '🥨'}
+                    {category === 'Instant Mixes' && '🌶️'}
+                    {category === 'Quick Bites' && '🍽️'}
+                  </div>
+                  <h3 className="font-semibold text-sm md:text-lg">{category}</h3>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </div>
       </div>
 
