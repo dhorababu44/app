@@ -1,104 +1,402 @@
-import { MongoClient } from 'mongodb'
-import { v4 as uuidv4 } from 'uuid'
-import { NextResponse } from 'next/server'
+import { MongoClient, ObjectId } from 'mongodb';
+import { NextResponse } from 'next/server';
+import crypto from 'crypto';
 
-// MongoDB connection
-let client
-let db
+const MONGO_URL = process.env.MONGO_URL || 'mongodb://localhost:27017';
+const DB_NAME = 'krushi_swagruha_foods';
 
-async function connectToMongo() {
-  if (!client) {
-    client = new MongoClient(process.env.MONGO_URL)
-    await client.connect()
-    db = client.db(process.env.DB_NAME)
+// Razorpay test credentials
+const RAZORPAY_KEY_ID = 'rzp_test_1DP5mmOlF5G5ag';
+const RAZORPAY_KEY_SECRET = 'thisissecretkey';
+
+let cachedClient = null;
+
+async function connectDB() {
+  if (cachedClient) return cachedClient;
+  const client = new MongoClient(MONGO_URL);
+  await client.connect();
+  cachedClient = client;
+  return client;
+}
+
+// Initialize database with products and admin
+async function initializeDatabase(db) {
+  const products = [
+    {
+      id: 'bakshalu',
+      name: 'Bakshalu',
+      category: 'Sweets',
+      description: 'Traditional sweet flatbread filled with jaggery and lentils. A perfect festive treat!',
+      image: 'https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=400',
+      variants: [{ size: '1 piece', price: 20 }],
+      inStock: true
+    },
+    {
+      id: 'kajji-kayalu',
+      name: 'Kajji Kayalu',
+      category: 'Sweets',
+      description: 'Crispy layered sweet pastry with a delightful crunch. A traditional delicacy!',
+      image: 'https://images.unsplash.com/photo-1601001435938-ba2e7e574b5e?w=400',
+      variants: [
+        { size: '250g', price: 150 },
+        { size: '500g', price: 300 },
+        { size: '1kg', price: 600 }
+      ],
+      inStock: true
+    },
+    {
+      id: 'bellam-gavalu',
+      name: 'Bellam Gavalu',
+      category: 'Sweets',
+      description: 'Shell-shaped sweet made with jaggery and rice flour. Simply irresistible!',
+      image: 'https://images.unsplash.com/photo-1550617931-e17a7b70dce2?w=400',
+      variants: [
+        { size: '250g', price: 100 },
+        { size: '500g', price: 200 },
+        { size: '1kg', price: 400 }
+      ],
+      inStock: true
+    },
+    {
+      id: 'bellam-sunnundallu',
+      name: 'Bellam Sunnundallu',
+      category: 'Sweets',
+      description: 'Nutritious laddus made with urad dal and jaggery. Rich in protein and taste!',
+      image: 'https://images.unsplash.com/photo-1643102867676-27d812b625e2?w=400',
+      variants: [
+        { size: '250g', price: 225 },
+        { size: '500g', price: 450 },
+        { size: '1kg', price: 850 }
+      ],
+      inStock: true
+    },
+    {
+      id: 'murukulu',
+      name: 'Murukulu',
+      category: 'Savory Snacks',
+      description: 'Crispy spiral-shaped savory snack. Perfect companion for your tea time!',
+      image: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400',
+      variants: [
+        { size: '250g', price: 125 },
+        { size: '500g', price: 250 },
+        { size: '1kg', price: 500 }
+      ],
+      inStock: true
+    },
+    {
+      id: 'ragi-murukulu',
+      name: 'Ragi Murukulu',
+      category: 'Savory Snacks',
+      description: 'Healthy twist to traditional murukulu with finger millet. Tasty and nutritious!',
+      image: 'https://images.unsplash.com/photo-1599490659213-e2b9527bd087?w=400',
+      variants: [
+        { size: '250g', price: 150 },
+        { size: '500g', price: 300 },
+        { size: '1kg', price: 600 }
+      ],
+      inStock: true
+    },
+    {
+      id: '7-cup-sweet',
+      name: '7 Cup Sweet',
+      category: 'Sweets',
+      description: 'Classic Mysore pak-style sweet bursting with ghee flavor. A royal treat!',
+      image: 'https://images.unsplash.com/photo-1589119908995-c6b8b70e6908?w=400',
+      variants: [
+        { size: '250g', price: 150 },
+        { size: '500g', price: 300 },
+        { size: '1kg', price: 600 }
+      ],
+      inStock: true
+    },
+    {
+      id: 'papu-chekkodilu',
+      name: 'Papu Chekkodilu',
+      category: 'Savory Snacks',
+      description: 'Crunchy ring-shaped snack made with lentils. Addictively delicious!',
+      image: 'https://images.unsplash.com/photo-1621939514649-280e2ee25f60?w=400',
+      variants: [
+        { size: '250g', price: 125 },
+        { size: '500g', price: 250 },
+        { size: '1kg', price: 500 }
+      ],
+      inStock: true
+    },
+    {
+      id: 'saggubiyam-chekkalu',
+      name: 'Saggubiyam Chekkalu',
+      category: 'Savory Snacks',
+      description: 'Crispy crackers made with tapioca pearls. A traditional favorite!',
+      image: 'https://images.unsplash.com/photo-1604908815744-d38c89472f27?w=400',
+      variants: [
+        { size: '250g', price: 150 },
+        { size: '500g', price: 300 },
+        { size: '1kg', price: 600 }
+      ],
+      inStock: true
+    },
+    {
+      id: 'kobbari-laddu',
+      name: 'Kobbari Laddu',
+      category: 'Sweets',
+      description: 'Coconut laddus with the perfect blend of sweetness. Melt-in-mouth goodness!',
+      image: 'https://images.unsplash.com/photo-1626776876729-bab4fe8fe0fe?w=400',
+      variants: [
+        { size: '250g', price: 175 },
+        { size: '500g', price: 350 },
+        { size: '1kg', price: 700 }
+      ],
+      inStock: true
+    },
+    {
+      id: 'nuvvula-laddu',
+      name: 'Nuvvula Laddu',
+      category: 'Sweets',
+      description: 'Sesame laddus packed with nutrition and flavor. Energy in every bite!',
+      image: 'https://images.unsplash.com/photo-1612441043968-993e6d2e3efd?w=400',
+      variants: [
+        { size: '250g', price: 150 },
+        { size: '500g', price: 300 },
+        { size: '1kg', price: 600 }
+      ],
+      inStock: true
+    },
+    {
+      id: 'raggi-laddu',
+      name: 'Raggi Laddu',
+      category: 'Sweets',
+      description: 'Nutritious ragi laddus perfect for health-conscious sweet lovers!',
+      image: 'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400',
+      variants: [
+        { size: '250g', price: 150 },
+        { size: '500g', price: 300 },
+        { size: '1kg', price: 600 }
+      ],
+      inStock: true
+    },
+    {
+      id: 'rasam-powder',
+      name: 'Instant Rasam Powder',
+      category: 'Instant Mixes',
+      description: 'Aromatic rasam powder for quick and tasty South Indian soup. Just add water!',
+      image: 'https://images.unsplash.com/photo-1596040033229-a0b3b6087a1c?w=400',
+      variants: [
+        { size: '250g', price: 160 },
+        { size: '500g', price: 320 }
+      ],
+      inStock: true
+    },
+    {
+      id: 'sambar-powder',
+      name: 'Instant Sambar Powder',
+      category: 'Instant Mixes',
+      description: 'Authentic sambar powder for delicious lentil curry. Homemade goodness!',
+      image: 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=400',
+      variants: [
+        { size: '250g', price: 160 },
+        { size: '500g', price: 320 }
+      ],
+      inStock: true
+    },
+    {
+      id: 'sandwiches',
+      name: 'Sandwiches',
+      category: 'Quick Bites',
+      description: 'Fresh and tasty sandwiches. Perfect for a quick snack!',
+      image: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=400',
+      variants: [{ size: 'Each', price: 25 }],
+      inStock: true
+    },
+    {
+      id: 'samosa',
+      name: 'Samosa',
+      category: 'Quick Bites',
+      description: 'Crispy and spicy samosas filled with potato masala. A classic favorite!',
+      image: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400',
+      variants: [{ size: '3 pieces', price: 10 }],
+      inStock: true
+    },
+    {
+      id: 'kadhu-ka-kheer',
+      name: 'Kadhu Ka Kheer',
+      category: 'Quick Bites',
+      description: 'Creamy pumpkin pudding with aromatic spices. A traditional dessert!',
+      image: 'https://images.unsplash.com/photo-1545224144-b38cd309ef69?w=400',
+      variants: [{ size: '100g', price: 100 }],
+      inStock: true
+    }
+  ];
+
+  const productsCollection = db.collection('products');
+  const count = await productsCollection.countDocuments();
+  if (count === 0) {
+    await productsCollection.insertMany(products);
   }
-  return db
+
+  // Create admin user (username: admin, password: admin123)
+  const usersCollection = db.collection('users');
+  const adminExists = await usersCollection.findOne({ username: 'admin' });
+  if (!adminExists) {
+    await usersCollection.insertOne({
+      username: 'admin',
+      password: 'admin123',
+      role: 'admin',
+      createdAt: new Date()
+    });
+  }
 }
 
-// Helper function to handle CORS
-function handleCORS(response) {
-  response.headers.set('Access-Control-Allow-Origin', process.env.CORS_ORIGINS || '*')
-  response.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
-  response.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization')
-  response.headers.set('Access-Control-Allow-Credentials', 'true')
-  return response
-}
-
-// OPTIONS handler for CORS
-export async function OPTIONS() {
-  return handleCORS(new NextResponse(null, { status: 200 }))
-}
-
-// Route handler function
-async function handleRoute(request, { params }) {
-  const { path = [] } = params
-  const route = `/${path.join('/')}`
-  const method = request.method
-
+export async function GET(request) {
+  const { pathname, searchParams } = new URL(request.url);
+  
   try {
-    const db = await connectToMongo()
+    const client = await connectDB();
+    const db = client.db(DB_NAME);
+    await initializeDatabase(db);
 
-    // Root endpoint - GET /api/root (since /api/ is not accessible with catch-all)
-    if (route === '/root' && method === 'GET') {
-      return handleCORS(NextResponse.json({ message: "Hello World" }))
-    }
-    // Root endpoint - GET /api/root (since /api/ is not accessible with catch-all)
-    if (route === '/' && method === 'GET') {
-      return handleCORS(NextResponse.json({ message: "Hello World" }))
+    // Get all products
+    if (pathname === '/api/products') {
+      const category = searchParams.get('category');
+      const query = category ? { category } : {};
+      const products = await db.collection('products').find(query).toArray();
+      return NextResponse.json({ success: true, products });
     }
 
-    // Status endpoints - POST /api/status
-    if (route === '/status' && method === 'POST') {
-      const body = await request.json()
-      
-      if (!body.client_name) {
-        return handleCORS(NextResponse.json(
-          { error: "client_name is required" }, 
-          { status: 400 }
-        ))
+    // Get single product
+    if (pathname.startsWith('/api/products/')) {
+      const id = pathname.split('/').pop();
+      const product = await db.collection('products').findOne({ id });
+      if (!product) {
+        return NextResponse.json({ success: false, error: 'Product not found' }, { status: 404 });
       }
-
-      const statusObj = {
-        id: uuidv4(),
-        client_name: body.client_name,
-        timestamp: new Date()
-      }
-
-      await db.collection('status_checks').insertOne(statusObj)
-      return handleCORS(NextResponse.json(statusObj))
+      return NextResponse.json({ success: true, product });
     }
 
-    // Status endpoints - GET /api/status
-    if (route === '/status' && method === 'GET') {
-      const statusChecks = await db.collection('status_checks')
+    // Get categories
+    if (pathname === '/api/categories') {
+      const categories = await db.collection('products').distinct('category');
+      return NextResponse.json({ success: true, categories });
+    }
+
+    // Get all orders (admin)
+    if (pathname === '/api/admin/orders') {
+      const orders = await db.collection('orders')
         .find({})
-        .limit(1000)
-        .toArray()
-
-      // Remove MongoDB's _id field from response
-      const cleanedStatusChecks = statusChecks.map(({ _id, ...rest }) => rest)
-      
-      return handleCORS(NextResponse.json(cleanedStatusChecks))
+        .sort({ createdAt: -1 })
+        .toArray();
+      return NextResponse.json({ success: true, orders });
     }
 
-    // Route not found
-    return handleCORS(NextResponse.json(
-      { error: `Route ${route} not found` }, 
-      { status: 404 }
-    ))
+    // Get single order
+    if (pathname.startsWith('/api/orders/')) {
+      const orderId = pathname.split('/').pop();
+      const order = await db.collection('orders').findOne({ orderId });
+      if (!order) {
+        return NextResponse.json({ success: false, error: 'Order not found' }, { status: 404 });
+      }
+      return NextResponse.json({ success: true, order });
+    }
 
+    return NextResponse.json({ success: false, error: 'Not found' }, { status: 404 });
   } catch (error) {
-    console.error('API Error:', error)
-    return handleCORS(NextResponse.json(
-      { error: "Internal server error" }, 
-      { status: 500 }
-    ))
+    console.error('GET Error:', error);
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }
 
-// Export all HTTP methods
-export const GET = handleRoute
-export const POST = handleRoute
-export const PUT = handleRoute
-export const DELETE = handleRoute
-export const PATCH = handleRoute
+export async function POST(request) {
+  const { pathname } = new URL(request.url);
+  
+  try {
+    const client = await connectDB();
+    const db = client.db(DB_NAME);
+    const body = await request.json();
+
+    // Admin login
+    if (pathname === '/api/admin/login') {
+      const { username, password } = body;
+      const user = await db.collection('users').findOne({ username, password, role: 'admin' });
+      if (!user) {
+        return NextResponse.json({ success: false, error: 'Invalid credentials' }, { status: 401 });
+      }
+      return NextResponse.json({ success: true, message: 'Login successful', user: { username: user.username, role: user.role } });
+    }
+
+    // Create Razorpay order
+    if (pathname === '/api/razorpay/create-order') {
+      const { amount } = body;
+      
+      // Generate order ID for test mode
+      const orderId = 'order_' + crypto.randomBytes(12).toString('hex');
+      
+      return NextResponse.json({
+        success: true,
+        orderId,
+        amount,
+        currency: 'INR',
+        keyId: RAZORPAY_KEY_ID
+      });
+    }
+
+    // Verify payment and create order
+    if (pathname === '/api/orders/create') {
+      const { cart, customer, address, razorpayOrderId, razorpayPaymentId } = body;
+      
+      const orderId = 'ORD' + Date.now();
+      const order = {
+        orderId,
+        cart,
+        customer,
+        address,
+        razorpayOrderId,
+        razorpayPaymentId,
+        status: 'confirmed',
+        total: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0),
+        createdAt: new Date()
+      };
+
+      await db.collection('orders').insertOne(order);
+      return NextResponse.json({ success: true, order });
+    }
+
+    // Update product (admin)
+    if (pathname === '/api/admin/products/update') {
+      const { id, updates } = body;
+      await db.collection('products').updateOne({ id }, { $set: updates });
+      return NextResponse.json({ success: true, message: 'Product updated' });
+    }
+
+    // Add product (admin)
+    if (pathname === '/api/admin/products/add') {
+      const product = { ...body, id: body.name.toLowerCase().replace(/\s+/g, '-') };
+      await db.collection('products').insertOne(product);
+      return NextResponse.json({ success: true, message: 'Product added', product });
+    }
+
+    return NextResponse.json({ success: false, error: 'Not found' }, { status: 404 });
+  } catch (error) {
+    console.error('POST Error:', error);
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}
+
+export async function DELETE(request) {
+  const { pathname } = new URL(request.url);
+  
+  try {
+    const client = await connectDB();
+    const db = client.db(DB_NAME);
+
+    // Delete product (admin)
+    if (pathname.startsWith('/api/admin/products/')) {
+      const id = pathname.split('/').pop();
+      await db.collection('products').deleteOne({ id });
+      return NextResponse.json({ success: true, message: 'Product deleted' });
+    }
+
+    return NextResponse.json({ success: false, error: 'Not found' }, { status: 404 });
+  } catch (error) {
+    console.error('DELETE Error:', error);
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}

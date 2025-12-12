@@ -1,16 +1,24 @@
-import './globals.css'
+import { Inter } from 'next/font/google';
+import './globals.css';
+import Script from 'next/script';
+
+const inter = Inter({ subsets: ['latin'] });
 
 export const metadata = {
-  title: 'Next.js MongoDB Template',
-  description: 'A simple template with App Router, MongoDB, and shadcn/ui',
-}
+  title: 'Krushi Swagruha Foods - Traditional Indian Sweets & Snacks',
+  description: 'Authentic homemade Indian sweets, snacks, and instant mixes delivered to your door',
+};
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body>
-        {children}
-      </body>
+      <head>
+        <Script 
+          src="https://checkout.razorpay.com/v1/checkout.js"
+          strategy="beforeInteractive"
+        />
+      </head>
+      <body className={inter.className}>{children}</body>
     </html>
-  )
+  );
 }
