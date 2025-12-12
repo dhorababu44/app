@@ -424,16 +424,17 @@ export default function App() {
     const [quantity, setQuantity] = useState(1);
 
     return (
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-4 md:py-8">
         <Button 
           variant="outline" 
           onClick={() => setCurrentPage('products')}
-          className="mb-6"
+          className="mb-4 md:mb-6"
+          size="sm"
         >
           ← Back to Products
         </Button>
         
-        <div className="grid md:grid-cols-2 gap-12">
+        <div className="grid md:grid-cols-2 gap-6 md:gap-12">
           <div>
             <img 
               src={selectedProduct?.image} 
@@ -443,19 +444,20 @@ export default function App() {
           </div>
           
           <div>
-            <Badge className="mb-4 bg-green-600">{selectedProduct?.category}</Badge>
-            <h1 className="text-4xl font-bold mb-4">{selectedProduct?.name}</h1>
-            <p className="text-gray-600 text-lg mb-6">{selectedProduct?.description}</p>
+            <Badge className="mb-3 md:mb-4 bg-green-600 text-xs md:text-sm">{selectedProduct?.category}</Badge>
+            <h1 className="text-2xl md:text-4xl font-bold mb-3 md:mb-4">{selectedProduct?.name}</h1>
+            <p className="text-gray-600 text-sm md:text-lg mb-4 md:mb-6">{selectedProduct?.description}</p>
             
-            <div className="mb-6">
-              <h3 className="font-semibold mb-3 text-lg">Select Size:</h3>
-              <div className="flex flex-wrap gap-3">
+            <div className="mb-4 md:mb-6">
+              <h3 className="font-semibold mb-2 md:mb-3 text-base md:text-lg">Select Size:</h3>
+              <div className="flex flex-wrap gap-2 md:gap-3">
                 {selectedProduct?.variants.map((variant, index) => (
                   <Button
                     key={index}
                     variant={selectedVariant === variant ? 'default' : 'outline'}
                     onClick={() => setSelectedVariant(variant)}
                     className={selectedVariant === variant ? 'bg-green-600' : ''}
+                    size="sm"
                   >
                     {variant.size} - ₹{variant.price}
                   </Button>
@@ -463,34 +465,37 @@ export default function App() {
               </div>
             </div>
 
-            <div className="mb-6">
-              <h3 className="font-semibold mb-3 text-lg">Quantity:</h3>
-              <div className="flex items-center gap-4">
+            <div className="mb-4 md:mb-6">
+              <h3 className="font-semibold mb-2 md:mb-3 text-base md:text-lg">Quantity:</h3>
+              <div className="flex items-center gap-3 md:gap-4">
                 <Button 
                   variant="outline" 
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                  size="sm"
+                  className="h-10 w-10"
                 >
                   -
                 </Button>
-                <span className="text-xl font-semibold w-12 text-center">{quantity}</span>
+                <span className="text-lg md:text-xl font-semibold w-10 md:w-12 text-center">{quantity}</span>
                 <Button 
                   variant="outline" 
                   onClick={() => setQuantity(quantity + 1)}
+                  size="sm"
+                  className="h-10 w-10"
                 >
                   +
                 </Button>
               </div>
             </div>
 
-            <div className="mb-6">
-              <p className="text-3xl font-bold text-green-600">
+            <div className="mb-4 md:mb-6">
+              <p className="text-2xl md:text-3xl font-bold text-green-600">
                 Total: ₹{(selectedVariant?.price || 0) * quantity}
               </p>
             </div>
 
             <Button 
-              size="lg"
-              className="w-full bg-green-600 hover:bg-green-700 text-lg py-6"
+              className="w-full bg-green-600 hover:bg-green-700 text-base md:text-lg py-5 md:py-6"
               onClick={() => {
                 addToCart(selectedProduct, selectedVariant, quantity);
                 alert('Added to cart!');
