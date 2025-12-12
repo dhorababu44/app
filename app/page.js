@@ -110,38 +110,38 @@ export default function App() {
     return cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
   };
 
-  const handleAdminLogin = async (e) => {
-    e.preventDefault();
-    try {
-      const res = await fetch('/api/admin/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(adminCredentials)
-      });
-      const data = await res.json();
-      if (data.success) {
-        setIsAdmin(true);
-        setCurrentPage('admin-dashboard');
-        fetchOrders();
-      } else {
-        alert('Invalid credentials');
-      }
-    } catch (error) {
-      console.error('Login error:', error);
-      alert('Login failed');
+  const checkPincodeDelivery = () => {
+    const pincode = checkoutData.pincode;
+    if (!pincode || pincode.length !== 6) {
+      alert('Please enter a valid 6-digit pincode');
+      return;
     }
-  };
 
-  const fetchOrders = async () => {
-    try {
-      const res = await fetch('/api/admin/orders');
-      const data = await res.json();
-      if (data.success) {
-        setOrders(data.orders);
-      }
-    } catch (error) {
-      console.error('Error fetching orders:', error);
-    }
+    // List of serviceable pincodes (example - you can expand this)
+    const serviceablePincodes = [
+      '500001', '500002', '500003', '500004', '500005', '500006', '500007', '500008', '500009', '500010',
+      '500011', '500012', '500013', '500014', '500015', '500016', '500017', '500018', '500019', '500020',
+      '500025', '500026', '500027', '500028', '500029', '500030', '500032', '500033', '500034', '500035',
+      '500036', '500038', '500039', '500040', '500044', '500045', '500046', '500047', '500048', '500049',
+      '500050', '500051', '500052', '500053', '500054', '500055', '500056', '500057', '500058', '500059',
+      '500060', '500061', '500062', '500063', '500064', '500065', '500066', '500067', '500068', '500069',
+      '500070', '500071', '500072', '500073', '500074', '500075', '500076', '500077', '500078', '500079',
+      '500080', '500081', '500082', '500083', '500084', '500085', '500086', '500087', '500088', '500089',
+      '500090', '500091', '500092', '500093', '500094', '500095', '500096', '500097', '500098', '500099',
+      '560001', '560002', '560003', '560004', '560005', // Bangalore
+      '400001', '400002', '400003', '400004', '400005', // Mumbai
+      '110001', '110002', '110003', '110004', '110005', // Delhi
+      '600001', '600002', '600003', '600004', '600005', // Chennai
+    ];
+
+    const isAvailable = serviceablePincodes.includes(pincode);
+    const estimatedDays = isAvailable ? Math.floor(Math.random() * 3) + 2 : 0; // 2-4 days
+
+    setPincodeCheck({
+      checked: true,
+      available: isAvailable,
+      estimatedDays: estimatedDays
+    });
   };
 
   const handleCheckout = async () => {
