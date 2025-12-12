@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { ShoppingCart, Search, Menu, X, User, Package, LogOut, Edit, Trash2, Plus } from 'lucide-react';
+import { ShoppingCart, Search, Menu, X, User, Package, LogOut, Edit, Trash2, Plus, MapPin, CheckCircle, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -16,9 +16,6 @@ export default function App() {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [cart, setCart] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [adminCredentials, setAdminCredentials] = useState({ username: '', password: '' });
-  const [orders, setOrders] = useState([]);
   const [checkoutData, setCheckoutData] = useState({
     name: '',
     email: '',
@@ -28,6 +25,7 @@ export default function App() {
     pincode: ''
   });
   const [orderId, setOrderId] = useState(null);
+  const [pincodeCheck, setPincodeCheck] = useState({ checked: false, available: false, estimatedDays: 0 });
 
   useEffect(() => {
     fetchProducts();
